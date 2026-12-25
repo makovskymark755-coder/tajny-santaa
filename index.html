@@ -66,6 +66,8 @@ button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 8px 0 #9c7
 @keyframes confetti{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.me{font:700 22px/1.3 system-ui,sans-serif;color:#f2ead6;letter-spacing:.02em;margin:0 0 6px;opacity:.9}
+
 .xtree{position:fixed;right:1vw;bottom:1vh;height:min(74vh,700px);z-index:-2;pointer-events:none;filter:drop-shadow(0 24px 30px #0009);transform-origin:50% 100%;animation:sway 8s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 .toy{position:fixed;z-index:-2;pointer-events:none;height:auto;filter:drop-shadow(0 8px 10px #0007);animation:float var(--t,6s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
@@ -149,9 +151,9 @@ button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 8px 0 #9c7
   </section>
 
   <section id="step-result" class="hidden">
+    <div class="me" id="me"></div>
     <p class="lead">Ты даришь подарок:</p>
     <div class="big" id="recipient"></div>
-    <p class="lead" id="giver" style="margin-top:4px"></p>
     <div class="warn"><b>📸 Сделай скриншот этого экрана сейчас.</b> Открыть ссылку повторно и увидеть имя не получится.</div>
     <label class="check"><input id="saved" type="checkbox">Я сделал(а) скриншот</label>
     <button id="close" type="button" disabled>Закрыть</button>
@@ -166,7 +168,7 @@ button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 8px 0 #9c7
     <p class="lead">С этого устройства карточка уже открыта. Если нужна помощь, напиши организатору.</p>
   </section>
 </main>
-<script>const TABLE={"aa1337d2": {"to": "Наталья Гринчук", "from": "Наталья Иванова"}, "9ecfc04a": {"to": "Лилия Пипитова", "from": "Влада Кокоева"}, "1979c7ca": {"to": "Андрей Меркешкин", "from": "Галина Мацакян"}, "86cec8d7": {"to": "Кристина Кислухина", "from": "Наталья Гринчук"}, "998fa9ce": {"to": "Гульнара Дмитриева", "from": "Марианна Лупеску"}, "ddcf8fb8": {"to": "Галина Мацакян", "from": "Наталья Буланова"}, "f808d1e4": {"to": "Джулиета Григорян", "from": "Юрий Оскирко"}, "d84db5db": {"to": "Евгений Бут", "from": "Гульнара Дмитриева"}, "c51197f4": {"to": "Наталья Иванова", "from": "Наталья Струц"}, "78dfffe0": {"to": "Марианна Лупеску", "from": "Джулиета Григорян"}, "84859c8e": {"to": "Наталья Буланова", "from": "Лариса Абрамова"}, "e0117b95": {"to": "Влада Кокоева", "from": "Дмитрий Клещевников"}, "2da8534b": {"to": "Евгения Кожановская", "from": "Лилия Пипитова"}, "b1d7284b": {"to": "Дмитрий Клещевников", "from": "Андрей Рубцов"}, "c75d6fae": {"to": "Юрий Оскирко", "from": "Андрей Меркешкин"}, "4c230872": {"to": "Наталья Струц", "from": "Евгения Кожановская"}, "1a317610": {"to": "Лариса Абрамова", "from": "Евгений Бут"}, "3a35e8eb": {"to": "Андрей Рубцов", "from": "Кристина Кислухина"}};
+<script>const TABLE={"aa1337d2": {"to": "Наталья Гринчук"}, "9ecfc04a": {"to": "Лилия Пипитова"}, "1979c7ca": {"to": "Андрей Меркешкин"}, "86cec8d7": {"to": "Кристина Кислухина"}, "998fa9ce": {"to": "Гульнара Дмитриева"}, "ddcf8fb8": {"to": "Галина Мацакян"}, "f808d1e4": {"to": "Джулиета Григорян"}, "d84db5db": {"to": "Евгений Бут"}, "c51197f4": {"to": "Наталья Иванова"}, "78dfffe0": {"to": "Марианна Лупеску"}, "84859c8e": {"to": "Наталья Буланова"}, "e0117b95": {"to": "Влада Кокоева"}, "2da8534b": {"to": "Евгения Кожановская"}, "b1d7284b": {"to": "Дмитрий Клещевников"}, "c75d6fae": {"to": "Юрий Оскирко"}, "4c230872": {"to": "Наталья Струц"}, "1a317610": {"to": "Лариса Абрамова"}, "3a35e8eb": {"to": "Андрей Рубцов"}};
 const STORE='santa-opened-v2';
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -208,7 +210,6 @@ $('form').onsubmit=async e=>{
   $('err').textContent='';
   const entry=TABLE[hash(norm($('name').value))];
   const target=entry?entry.to:null;
-  const giver=entry?entry.from:null;
   if(!target){$('err').textContent='Такого имени нет в списке. Проверь написание имени и фамилии.';return}
   $('go').disabled=true;
   show('step-spin');
@@ -226,7 +227,7 @@ $('form').onsubmit=async e=>{
   await sleep(1150);
   localStorage.setItem(STORE,'1');
   $('recipient').textContent=target;
-  $('giver').textContent='Тебе дарит подарок: '+giver;
+  $('me').textContent=$('name').value.trim().replace(/\s+/g,' ');
   show('step-result');
   confetti();
   $('go').disabled=false;
