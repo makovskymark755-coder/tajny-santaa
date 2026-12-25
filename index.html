@@ -151,6 +151,7 @@ button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 8px 0 #9c7
   <section id="step-result" class="hidden">
     <p class="lead">Ты даришь подарок:</p>
     <div class="big" id="recipient"></div>
+    <p class="lead" id="giver" style="margin-top:4px"></p>
     <div class="warn"><b>📸 Сделай скриншот этого экрана сейчас.</b> Открыть ссылку повторно и увидеть имя не получится.</div>
     <label class="check"><input id="saved" type="checkbox">Я сделал(а) скриншот</label>
     <button id="close" type="button" disabled>Закрыть</button>
@@ -165,7 +166,7 @@ button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 8px 0 #9c7
     <p class="lead">С этого устройства карточка уже открыта. Если нужна помощь, напиши организатору.</p>
   </section>
 </main>
-<script>const TABLE={"737d693b": "Гульнара Дмитриева", "ddcf8fb8": "Кристина Кислухина", "84859c8e": "Юрий Оскирко", "2da8534b": "Андрей Меркешкин", "c75d6fae": "Наталья Струц", "f808d1e4": "Наталья Харлампьевна", "d84db5db": "Евгения Кожановская", "e0117b95": "Андрей Рубцов", "aa1337d2": "Марианна Лупеску", "c51197f4": "Лариса Абрамова", "998fa9ce": "Евгений Бут", "78dfffe0": "Наталья Бухалтер", "86cec8d7": "Галина Мацакян", "9ecfc04a": "Влада Кокоева", "b1d7284b": "Наталья Гринчук", "74905b22": "Дмитрий Клещевников"};
+<script>const TABLE={"aa1337d2": {"to": "Наталья Гринчук", "from": "Наталья Иванова"}, "9ecfc04a": {"to": "Лилия Пипитова", "from": "Влада Кокоева"}, "1979c7ca": {"to": "Андрей Меркешкин", "from": "Галина Мацакян"}, "86cec8d7": {"to": "Кристина Кислухина", "from": "Наталья Гринчук"}, "998fa9ce": {"to": "Гульнара Дмитриева", "from": "Марианна Лупеску"}, "ddcf8fb8": {"to": "Галина Мацакян", "from": "Наталья Буланова"}, "f808d1e4": {"to": "Джулиета Григорян", "from": "Юрий Оскирко"}, "d84db5db": {"to": "Евгений Бут", "from": "Гульнара Дмитриева"}, "c51197f4": {"to": "Наталья Иванова", "from": "Наталья Струц"}, "78dfffe0": {"to": "Марианна Лупеску", "from": "Джулиета Григорян"}, "84859c8e": {"to": "Наталья Буланова", "from": "Лариса Абрамова"}, "e0117b95": {"to": "Влада Кокоева", "from": "Дмитрий Клещевников"}, "2da8534b": {"to": "Евгения Кожановская", "from": "Лилия Пипитова"}, "b1d7284b": {"to": "Дмитрий Клещевников", "from": "Андрей Рубцов"}, "c75d6fae": {"to": "Юрий Оскирко", "from": "Андрей Меркешкин"}, "4c230872": {"to": "Наталья Струц", "from": "Евгения Кожановская"}, "1a317610": {"to": "Лариса Абрамова", "from": "Евгений Бут"}, "3a35e8eb": {"to": "Андрей Рубцов", "from": "Кристина Кислухина"}};
 const STORE='santa-opened-v2';
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -205,7 +206,9 @@ $('form').onsubmit=async e=>{
   e.preventDefault();
   ensureAudio();
   $('err').textContent='';
-  const target=TABLE[hash(norm($('name').value))];
+  const entry=TABLE[hash(norm($('name').value))];
+  const target=entry?entry.to:null;
+  const giver=entry?entry.from:null;
   if(!target){$('err').textContent='Такого имени нет в списке. Проверь написание имени и фамилии.';return}
   $('go').disabled=true;
   show('step-spin');
@@ -223,6 +226,7 @@ $('form').onsubmit=async e=>{
   await sleep(1150);
   localStorage.setItem(STORE,'1');
   $('recipient').textContent=target;
+  $('giver').textContent='Тебе дарит подарок: '+giver;
   show('step-result');
   confetti();
   $('go').disabled=false;
